@@ -374,29 +374,20 @@ object AdbReporter {
     /**
      * Minimal HTTP/1.1 POST to [ip], with the Host header, TLS SNI and certificate + host name
      * verification all for the URL's real host (so HTTPS stays valid without DNS).
+     * SNI is applied on an unconnected socket before the handshake; see [AdbTls].
      */
     private fun postViaIp(url: URL, ip: String, body: String): Int {
         val https = url.protocol.equals("https", ignoreCase = true)
         val port = if (url.port > 0) url.port else url.defaultPort
         val host = url.host
-        val raw = java.net.Socket()
-        raw.connect(java.net.InetSocketAddress(java.net.InetAddress.getByName(ip.removePrefix("[").removeSuffix("]")), port), 10_000)
-        raw.soTimeout = 10_000
         val sock: java.net.Socket = if (https) {
-            val f = javax.net.ssl.SSLContext.getDefault().socketFactory
-            val ssl = f.createSocket(raw, host, port, true) as javax.net.ssl.SSLSocket
-            try {
-                val params = ssl.sslParameters
-                params.serverNames = listOf(javax.net.ssl.SNIHostName(host))
-                ssl.sslParameters = params
-            } catch (_: Exception) {}
-            ssl.startHandshake() // validates the certificate chain against the system trust store
-            if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(host, ssl.session)) {
-                ssl.close()
-                throw javax.net.ssl.SSLPeerUnverifiedException("certificate does not match $host")
+            AdbTls.openSslSocketToIp(ip, port, host)
+        } else {
+            java.net.Socket().apply {
+                connect(java.net.InetSocketAddress(java.net.InetAddress.getByName(AdbTls.stripIpBrackets(ip)), port), 10_000)
+                soTimeout = 10_000
             }
-            ssl
-        } else raw
+        }
         sock.use { s ->
             val bytes = body.toByteArray()
             val path = (url.path.ifEmpty { "/" }) + (url.query?.let { "?$it" } ?: "")

@@ -146,7 +146,10 @@ when wireless debugging is off). Settings shows "Last reported: ip:port at HH:MM
 5 s, 15 s and 45 s, and on each attempt also tries a fallback IP: **Dashbord-IP (reserve)** in Settings
 (optional, an IP literal), then the IP the host last resolved to after a successful report (learned
 automatically). Over HTTPS the fallback connects to the IP but keeps TLS SNI, the certificate check and the
-host name check for the original host, so the connection is still verified. Every attempt and the path
+host name check for the original host, so the connection is still verified. From 1.51 the SNI
+extension for that host is set on the TLS socket before the handshake (wrapping an already-
+connected socket could omit SNI on some Android 13+ devices, and a server that requires SNI
+then aborted the handshake). Every attempt and the path
 that worked is shown in the Log tab (`ADB`). **Keep wireless debugging on** (default on): if
 the app has `WRITE_SECURE_SETTINGS` (granted via `adb shell pm grant no.grokbot.stedslogger
 android.permission.WRITE_SECURE_SETTINGS`) and wireless debugging is off while the phone is on Wi-Fi,
