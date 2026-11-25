@@ -9,8 +9,8 @@ android {
         applicationId = "no.grokbot.stedslogger"
         minSdk = 26
         targetSdk = 34
-        versionCode = 53
-        versionName = "1.51"
+        versionCode = 54
+        versionName = "1.52"
     }
     buildTypes {
         release {

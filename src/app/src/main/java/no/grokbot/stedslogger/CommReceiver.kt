@@ -82,6 +82,7 @@ open class CommReceiver : BroadcastReceiver() {
             }
             ST_OFFHOOK -> {
                 Announcer.cancelCall(ctx)
+                Announcer.stopIfInCall(ctx)
                 val incoming = prev == ST_RINGING
                 val num = number ?: prevNumber
                 EventLog.add(ctx, EventLog.CALL, if (incoming) "Besvart: ${who(ctx, num)}" else "Utgående anrop" + (num?.let { " til ${who(ctx, it)}" } ?: ""))

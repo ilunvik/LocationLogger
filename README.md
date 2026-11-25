@@ -365,7 +365,10 @@ number sent to the directory lookup.
   looked-up number leaves a normal notification. No overlay permission is needed.
 - **Read aloud** (*Les opp innringer/SMS/MMS*, off): Android text-to-speech in Norwegian (nb-NO):
   "Anrop fra …", "SMS fra …" and, with *Les også opp SMS- og MMS-teksten*, the text. Needs a Norwegian voice in
-  the phone's text-to-speech settings.
+  the phone's text-to-speech settings. From 1.52, while you are in an answered phone call or a VoIP
+  call (audio mode in-call / in-communication, e.g. Messenger or WhatsApp), read-aloud is skipped and
+  any ongoing speech is stopped so it does not talk over the call (*Ikke les opp under samtale*, on by
+  default). The incoming caller is still read aloud while the phone is ringing. Popups are unchanged.
 - **MMS attachments (1.33)** – MMS parts (`content://mms/part`, `mid=<id>`) are read on the phone:
   text parts (the `text` column, or the part stream when stored as a file), the subject (UTF-8
   re-decoded when needed) and attachments. Images are shown as thumbnails in the list and full size in

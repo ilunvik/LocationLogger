@@ -163,6 +163,11 @@ object Announcer {
     @Synchronized
     fun speak(ctx: Context, text: String, what: String = "melding") {
         val app = ctx.applicationContext
+        CallSpeech.watch(app)
+        if (CallSpeech.shouldSilenceTts(app)) {
+            EventLog.add(app, EventLog.TTS, "Hopper over opplesing under samtale ($what)")
+            return
+        }
         EventLog.add(app, EventLog.TTS, "Leser opp $what")
         if (tts != null && ready) { say(app, text); return }
         pending += text
@@ -194,7 +199,24 @@ object Announcer {
     }
 
     private fun say(ctx: Context, text: String) {
+        if (CallSpeech.shouldSilenceTts(ctx)) {
+            EventLog.add(ctx, EventLog.TTS, "Hopper over opplesing under samtale")
+            return
+        }
         tts?.speak(text, TextToSpeech.QUEUE_ADD, Bundle(), "ll-${System.nanoTime()}")
+    }
+
+    /** Stop queued or in-progress speech (e.g. the ringing announcement once the call is answered). */
+    @Synchronized
+    fun stopSpeaking(ctx: Context, reason: String = "samtale") {
+        val was = pending.isNotEmpty() || (tts?.isSpeaking == true)
+        pending.clear()
+        try { tts?.stop() } catch (_: Exception) {}
+        if (was) EventLog.add(ctx.applicationContext, EventLog.TTS, "Stoppet opplesing ($reason)")
+    }
+
+    fun stopIfInCall(ctx: Context) {
+        if (CallSpeech.shouldSilenceTts(ctx)) stopSpeaking(ctx)
     }
 
     fun announceCall(ctx: Context, raw: String?) {

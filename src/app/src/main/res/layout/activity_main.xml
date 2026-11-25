@@ -508,6 +508,13 @@
                         android:layout_marginStart="24dp"
                         android:minHeight="44dp"
                         android:text="Les også opp SMS- og MMS-teksten (ellers bare avsender)" />
+                    <CheckBox
+                        android:id="@+id/checkCommTtsSilenceInCall"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="24dp"
+                        android:minHeight="44dp"
+                        android:text="Ikke les opp under samtale" />
                     <Button
                         android:id="@+id/btnTtsTest"
                         android:layout_width="wrap_content"

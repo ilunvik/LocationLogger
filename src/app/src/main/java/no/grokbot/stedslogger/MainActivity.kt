@@ -792,6 +792,7 @@ class MainActivity : Activity() {
         bind(R.id.checkCommPopup, Announcer.KEY_POPUP, false, needCalls)
         bind(R.id.checkCommTts, Announcer.KEY_TTS, false, needCalls)
         bind(R.id.checkCommTtsText, Announcer.KEY_TTS_SMS_TEXT, false)
+        bind(R.id.checkCommTtsSilenceInCall, CallSpeech.KEY_SILENCE_IN_CALL, true)
         bind(R.id.checkLookup, NumberLookup.KEY_ENABLED, true)
         bind(R.id.checkSrc1881, NumberLookup.KEY_SRC_1881, true)
         bind(R.id.checkSrcGsPersons, NumberLookup.KEY_SRC_GS_PERSONS, true)
